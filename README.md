@@ -1,23 +1,29 @@
-# FERRO 1.0 Beta
+# FERRO 1.0 Beta 4
 
-[Открыть выпуск 1.0.0-beta.1](https://github.com/zxsempxi/FERRO/releases/tag/pack-v1.0.0-beta.1) · [Все выпуски](https://github.com/zxsempxi/FERRO/releases)
+[Открыть выпуск 1.0.0-beta.4](https://github.com/zxsempxi/FERRO/releases/tag/pack-v1.0.0-beta.4) · [Все выпуски](https://github.com/zxsempxi/FERRO/releases)
 
-**Minecraft Java 1.21.1 · NeoForge 21.1.262 · FERRO Launcher 0.2.0-beta.1**
+**Minecraft Java 1.21.1 · NeoForge 21.1.262 · Windows x64**
 
-| Загрузка | Как использовать |
+> **Переход с Beta.1 или Beta.2**  
+> Сделайте резервную копию мира и заранее заберите содержимое блоков SteelSkin. В Beta.4 эти блоки и предметы исчезнут. Автоматической замены на локометалл нет. Обновляйте клиент и сервер вместе.
+
+### Скачать FERRO 1.0.0-beta.4
+
+| Файл | Что внутри |
 | --- | --- |
-| [Сборка для друга · Windows x64](https://github.com/zxsempxi/FERRO/releases/download/pack-v1.0.0-beta.1/FERRO-1.0-Beta-Friend-Win64.zip) | Распакуйте ZIP в отдельную папку. Внутри лаунчер, Java 21, клиент и инструкция на русском. |
-| [Клиент .mrpack](https://github.com/zxsempxi/FERRO/releases/download/pack-v1.0.0-beta.1/FERRO-1.0-Beta.mrpack) | Для новой установки импортируйте этот файл в Modrinth App со своей учётной записью Minecraft. |
-| [Лаунчер FERRO.exe](https://github.com/zxsempxi/FERRO/releases/download/pack-v1.0.0-beta.1/FERRO.exe) | Для готовой установки FERRO. Положите рядом файл `FERRO-1.0-Beta.mrpack` и запустите лаунчер. |
+| [Сборка для друга](https://github.com/zxsempxi/FERRO/releases/download/pack-v1.0.0-beta.4/FERRO-1.0-Beta-Friend-Win64.zip) · 779 МБ | Клиент, лаунчер, Java 21 и инструкция на русском. |
+| [Клиент .mrpack](https://github.com/zxsempxi/FERRO/releases/download/pack-v1.0.0-beta.4/FERRO-1.0-Beta.mrpack) · 658 МБ | Для импорта в FERRO или Modrinth App. |
+| [Лаунчер FERRO.exe](https://github.com/zxsempxi/FERRO/releases/download/pack-v1.0.0-beta.4/FERRO.exe) · 77,8 МБ | Версия 0.2.0-beta.1 для Windows x64. |
 
-В публичном комплекте нет файлов самой игры. Для запуска через FERRO нужна совместимая установка Minecraft и NeoForge или готовая папка `FERRO-runtime`. При первой подготовке клиента загружаются 7 модов с Modrinth и GitHub, около 112 МБ. Для входа на сервер с `online-mode=true` нужна подтверждённая игровая сессия.
+Распакуйте архив для друга или скачайте клиент и лаунчер отдельно. **Перетащите `FERRO-1.0-Beta.mrpack` на `FERRO.exe`** и проверьте, что на карточке указано `1.0.0-beta.4`. При автоматическом выборе лаунчер может ожидать контрольную сумму Beta.1.
 
-### Что вошло в Beta
+Для запуска через FERRO нужна совместимая установка Minecraft и NeoForge или готовая папка `FERRO-runtime`. Файлы самой игры в публичный комплект не входят. Для новой установки импортируйте `.mrpack` в Modrinth App со своей учётной записью Minecraft. При подготовке сборки загружаются ещё 8 модов, около 112 МБ.
 
-- Armor Rules 1.1.1 снимает обычную броню со стоек, сохраняя сами стойки, декоративные головы и особую экипировку.
-- Из новой добычи убраны лишние материалы. Открытые сундуки Lootr сохраняют содержимое.
-- Лаунчер распознаёт пакет Beta и проверяет обновления сборки в этом репозитории.
+### Что изменилось с Beta.1
 
-**Перед переносом мира сделайте резервную копию.** При загрузке инвентарей и открытии контейнеров сборка удаляет обычную броню Minecraft.
+- В чате остались общие, личные и командные сообщения игроков. Значки эффектов и таймеры теперь находятся в инвентаре над персонажем.
+- Шейдер FERRO Field больше не наклоняет изображение. В настройках HUD можно отключить обводку блока.
+- Исправлена генерация насыпей у грузовых станций. Уже сгенерированные участки старого мира автоматически не перестраиваются.
+- Вместо SteelSkin используется CBC Locometal Armor. Обновлены механики заражения Spore.
 
-Контрольные суммы SHA-256 опубликованы на [странице выпуска](https://github.com/zxsempxi/FERRO/releases/tag/pack-v1.0.0-beta.1).
+Контрольные суммы SHA-256 доступны [на странице выпуска](https://github.com/zxsempxi/FERRO/releases/tag/pack-v1.0.0-beta.4).
