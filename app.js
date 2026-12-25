@@ -13,6 +13,7 @@ const panel = $('#panel');
 const burger = $('#burger');
 const hero = $('.hero');
 const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
+const publicSite = $('link[rel="canonical"]').href;
 let slide = 0;
 
 // The carousel only changes in response to an explicit action.
@@ -127,17 +128,22 @@ function renderArticle(post) {
         <button class="button" data-dialog="downloads">${icon('download')}Скачать сборку</button>
       </div>
     </div>`;
-  const copy = $('#copy-url');
+  enableSharing($('#copy-url'), '#post/' + post.id);
+}
+
+function enableSharing(copy, hash) {
+  const url = new URL(hash, publicSite).href;
+  const initial = copy.innerHTML;
   copy.onclick = async () => {
     try {
-      await navigator.clipboard.writeText(location.href);
+      await navigator.clipboard.writeText(url);
       copy.innerHTML = icon('tick') + 'Ссылка скопирована';
-      setTimeout(() => { copy.innerHTML = icon('copy') + 'Копировать ссылку'; }, 2200);
+      setTimeout(() => { copy.innerHTML = initial; }, 2200);
     } catch {
       const field = document.createElement('input');
       field.readOnly = true;
-      field.value = location.href;
-      field.setAttribute('aria-label', 'Ссылка на запись');
+      field.value = url;
+      field.setAttribute('aria-label', 'Публичная ссылка');
       copy.replaceWith(field);
       field.select();
     }
@@ -177,9 +183,13 @@ function route() {
   } else {
     if (location.hash === '#blog') showSlide(0);
     window.scrollTo(0, 0);
+    if (location.hash === '#install') showDialog('downloads');
   }
 }
 addEventListener('hashchange', route);
+dialog.addEventListener('close', () => {
+  if (!dialog.open && location.hash === '#install') history.replaceState(null, '', '#home');
+});
 route();
 
 function entryLink(p, timeline = false) {
@@ -251,7 +261,9 @@ async function showDownloads() {
         <p>Распакуйте ZIP в отдельную папку. На новом компьютере импортируйте файл FERRO-1.1-Beta.mrpack в Modrinth App, войдите в свой аккаунт Minecraft и запустите профиль FERRO.</p>
         <p>Если FERRO уже установлена, откройте FERRO.exe из распакованной папки. Нажмите «Подготовить сборку», если кнопка доступна, затем «Играть».</p>
         <p class="subtle">Понадобятся Minecraft Java Edition и интернет для загрузки модов.</p>`
-        : '<p class="subtle">Перед обновлением сохраните копию мира. У клиента и сервера должна быть одна версия. Для загрузки дополнительных модов понадобится интернет.</p>'}`;
+        : '<p class="subtle">Перед обновлением сохраните копию мира. У клиента и сервера должна быть одна версия. Для загрузки дополнительных модов понадобится интернет.</p>'}
+      <button class="text-action share" id="share-download">${icon('copy')}Копировать ссылку для друга</button>`;
+    enableSharing($('#share-download'), '#install');
   } catch {
     if (dialog.dataset.view === 'downloads') {
       panel.innerHTML = local

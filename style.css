@@ -225,6 +225,7 @@ dialog::backdrop { background: #040506cc; backdrop-filter: blur(7px) }
 #panel p + p { margin-top: 15px }
 #panel h3 { margin: 24px 0 6px; font-size: 1.2rem }
 #panel .button { margin-top: 22px }
+#panel .share { margin-top: 18px; padding: 6px 0 }
 #panel .subtle,.result small,.package small { color: #b7b9bf; font-size: .875rem; line-height: 1.5 }
 #panel .subtle:last-child { margin-top: 18px }
 #panel .subtle:first-child { margin-bottom: 18px }
