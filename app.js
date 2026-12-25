@@ -2,390 +2,232 @@
 
 const $ = selector => document.querySelector(selector);
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
-const dateFormat = new Intl.DateTimeFormat('ru', {day: 'numeric', month: 'long', year: 'numeric'});
-const dateLabel = date => dateFormat.format(new Date(date + 'T12:00:00')).replace(/\s*г\.$/, '');
-const timestamp = date => `<time datetime="${date}">${dateLabel(date)}</time>`;
-const categories = {'Обновления': 'layers', 'Механики': 'cube', 'Снаряжение': 'crosshair'};
-const tag = p => `<span class="tag">${icon(categories[p.category])}${p.category}</span>`;
-const postById = id => posts.find(p => p.id === id);
+const publicSite = $('link[rel=canonical]').href;
+const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
 const dialog = $('dialog');
 const panel = $('#panel');
 const burger = $('#burger');
-const hero = $('.hero');
-const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
-const publicSite = $('link[rel="canonical"]').href;
-let slide = 0;
+const dateFormat = new Intl.DateTimeFormat('ru', {day:'numeric', month:'long', year:'numeric'});
+const dateLabel = day => dateFormat.format(new Date(day+'T12:00:00')).replace(/\s*г\.$/, '');
+const normalize = text => text.toLowerCase().replaceAll('ё','е');
+const matches = (text, query) => normalize(query.trim()).split(/\s+/).every(word => normalize(text).includes(word));
+const fixMatches = (fix, query) => matches([fix.title,fix.topic,fix.version,fix.summary,fix.detail].join(' '),query);
 
-// The carousel only changes in response to an explicit action.
-$('.markers').innerHTML = featured.map((item, index) =>
-  `<button data-index="${index}" aria-label="${postById(item.id).title}"></button>`
-).join('');
-
-function showSlide(index) {
-  slide = (index + featured.length) % featured.length;
-  const item = featured[slide];
-  const post = postById(item.id);
-  const image = hero.querySelector('.key-art');
-  if (image.getAttribute('src') !== `images/${item.id}.png`) {
-    image.style.animation = 'none';
-    image.onload = () => { image.style.animation = 'reveal .3s ease-out'; };
-    image.src = `images/${item.id}.png`;
-  }
-  hero.dataset.slide = item.id;
-  $('.hero .overline time').outerHTML = timestamp(post.date);
-  $('.feature h1').innerHTML = `${item.heading} <span>${item.accent}</span>`;
-  $('.feature p').textContent = item.intro;
-  $('.hero .read').href = `#post/${post.id}`;
-  for (const button of $('.markers').children) {
-    button.setAttribute('aria-pressed', Number(button.dataset.index) === slide);
-  }
+function showTactic(index) {
+  const item = tactics[index];
+  for (const [i, button] of [...$('.tabs').children].entries()) button.setAttribute('aria-pressed',i===index);
+  $('#case').innerHTML = `<h3>${item.action}</h3><p>${item.lead}</p><p class="hint">${item.tip}</p>`;
 }
-showSlide(0);
-$('#prev-slide').onclick = () => showSlide(slide - 1);
-$('#next-slide').onclick = () => showSlide(slide + 1);
-$('.markers').onclick = e => {
-  const button = e.target.closest('button');
-  if (button) showSlide(Number(button.dataset.index));
-};
-hero.onkeydown = e => {
-  if (e.key === 'ArrowLeft') showSlide(slide - 1);
-  if (e.key === 'ArrowRight') showSlide(slide + 1);
-};
-let swipeStart;
-hero.addEventListener('touchstart', e => { swipeStart = e.touches[0]; }, {passive: true});
-hero.addEventListener('touchend', e => {
-  if (!swipeStart) return;
-  const dx = swipeStart.clientX - e.changedTouches[0].clientX;
-  const dy = swipeStart.clientY - e.changedTouches[0].clientY;
-  if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 1.5)) showSlide(slide + Math.sign(dx));
-  swipeStart = undefined;
-}, {passive: true});
+tactics.forEach((item, index) => {
+  const button = document.createElement('button');
+  button.textContent = item.label;
+  button.onclick = () => showTactic(index);
+  $('.tabs').append(button);
+});
+showTactic(0);
 
-function renderFeed(category) {
-  for (const button of $('#blog .filters').children) {
-    button.setAttribute('aria-pressed', button.textContent === category);
-  }
-  $('#blog .grid').innerHTML = posts.filter(p => category === 'Все' || p.category === category)
-    .map(p => `
-      <a class="card" href="#post/${p.id}">
-        <div class="art"><img src="images/${p.id}.png" loading="lazy" alt="">${tag(p)}</div>
-        <div class="card-text">
-          <div class="meta">${icon('calendar')}${timestamp(p.date)} <span class="card-version">${p.version}</span></div>
-          <h3>${p.title}</h3>
-          <p>${p.teaser}</p>
-        </div>
-      </a>`).join('');
+function meta(fix) {
+  return `<div class="meta"><time datetime="${fix.date}">${dateLabel(fix.date)}</time><span>${fix.version}</span></div>`;
 }
-$('#blog .filters').innerHTML = ['Все', ...Object.keys(categories)].map(c => `<button>${c}</button>`).join('');
-$('#blog .filters').onclick = event => {
-  if (event.target.matches('button')) renderFeed(event.target.textContent);
-};
-renderFeed('Все');
+function fixLink(fix, compact = false) {
+  return `<a href="#post/${fix.id}" class="fix ${compact ? 'compact' : ''}">
+    <img src="images/${fix.image}" loading="lazy" alt="">
+    <div>${meta(fix)}<h3>${fix.title}</h3>${compact ? '' : '<p>'+fix.summary+'</p>'}</div>
+    ${icon('arrow')}</a>`;
+}
+$('#highlights').innerHTML = fixes.slice(0,3).map(f => fixLink(f,true)).join('');
 
-const distance = $('#distance');
-function estimate() {
-  const ticks = Number($('.estimate [aria-pressed=true]').dataset.speed);
-  const blocks = Number(distance.value);
-  const seconds = blocks * ticks / 20;
-  const form = new Intl.PluralRules('ru').select(blocks);
-  $('#blocks').textContent = blocks + ' ' + ({one: 'блок', few: 'блока', many: 'блоков'})[form];
-  $('#duration').textContent = Math.floor(seconds/60) + ' мин ' + seconds % 60 + ' с';
+const query = $('#query-fixes');
+const topic = $('#topic');
+const order = $('#order');
+const topics = new Set(fixes.map(f => f.topic));
+for (const name of [...topics].sort((a,b) => a.localeCompare(b,'ru'))) topic.add(new Option(name,name));
+function renderBlog() {
+  const q = query.value.trim();
+  const exact = fixes.some(f => f.version === q);
+  const items = fixes.filter(f => (!topic.value || topic.value === f.topic || (f.id==='interface' && topic.value==='Create'))
+    && (exact ? f.version === q : fixMatches(f,q)));
+  if (order.value==='first') items.reverse();
+  $('#total').textContent = 'Исправления · ' + items.length + ' из ' + fixes.length;
+  $('#clear').hidden = !q && !topic.value && order.value==='recent';
+  $('#entries').innerHTML = items.map(f=>fixLink(f)).join('') || '<p class="empty">Ничего не найдено. Измените запрос или выберите другой раздел.</p>';
 }
-distance.addEventListener('input', estimate);
-const modes = document.querySelectorAll('.estimate button');
-for (const mode of modes) {
-  mode.onclick = () => {
-    for (const button of modes) button.setAttribute('aria-pressed', button === mode);
-    estimate();
-  };
+query.oninput = topic.onchange = order.onchange = renderBlog;
+function resetBlog() {
+  query.value = topic.value = '';
+  order.value = 'recent';
+  renderBlog();
 }
-estimate();
+$('#clear').onclick = () => { resetBlog(); query.focus(); };
+resetBlog();
 
-function nav(open) {
-  $('#navigation').classList.toggle('expanded', open);
-  burger.setAttribute('aria-expanded', open);
-  burger.querySelector('use').setAttribute('href', open ? '#close' : '#menu');
-}
-burger.onclick = () => nav(burger.getAttribute('aria-expanded') === 'false');
-
-function renderArticle(post) {
-  const related = posts[(posts.indexOf(post) + 1) % posts.length];
-  $('#article').innerHTML = `
-    <div class="reading">
-      <div class="story-bar">
-        <a class="text-action" href="#content">${icon('prev')}Все записи</a>
-        <button class="text-action" id="copy-url" aria-live="polite">${icon('copy')}Копировать ссылку</button>
-      </div>
-      <div class="article-head">
-        ${tag(post)}
-        <h1 tabindex="-1">${post.title}</h1>
-        <div class="meta">${timestamp(post.date)}<span>FERRO ${post.version}</span></div>
-      </div>
-      <img class="cover" src="images/${post.id}.png" alt="">
-      <div class="prose">${post.body}</div>
-      <div class="story-end">
-        <a href="#post/${related.id}"><small>Читайте также</small>${related.title}</a>
-        <button class="button" data-dialog="downloads">${icon('download')}Скачать сборку</button>
-      </div>
-    </div>`;
-  enableSharing($('#copy-url'), '#post/' + post.id);
-}
-
-function enableSharing(copy, hash) {
+function enableSharing(button, hash) {
   const url = new URL(hash, publicSite).href;
-  const initial = copy.innerHTML;
-  copy.onclick = async () => {
+  const initial = button.innerHTML;
+  button.onclick = async () => {
     try {
       await navigator.clipboard.writeText(url);
-      copy.innerHTML = icon('tick') + 'Ссылка скопирована';
-      setTimeout(() => { copy.innerHTML = initial; }, 2200);
+      button.innerHTML = icon('tick') + 'Ссылка скопирована';
+      setTimeout(() => {button.innerHTML = initial;},2200);
     } catch {
       const field = document.createElement('input');
       field.readOnly = true;
       field.value = url;
-      field.setAttribute('aria-label', 'Публичная ссылка');
-      copy.replaceWith(field);
+      field.setAttribute('aria-label','Публичная ссылка');
+      button.replaceWith(field);
       field.select();
     }
   };
 }
-
-const normalize = text => text.toLowerCase().replaceAll('ё', 'е');
-const journalQuery = $('#journal-query');
-const journalSection = $('#journal-section');
-const journalOrder = $('#journal-order');
-const latest = releaseNotes[0];
-$('#latest-release').href = '#versions/' + latest.version;
-$('#latest-release').innerHTML = `${icon('layers')}<b>${latest.version}</b> <span>${latest.title}</span>`;
-for (const name of [...new Set(releaseNotes.flatMap(r => r.sections))].sort((a,b) => a.localeCompare(b,'ru'))) {
-  journalSection.add(new Option(name, name));
+function renderArticle(fix) {
+  const comparison = fix.id === 'weapons' ? `
+    <figure><img src="images/delta.png" alt="Метка прицела видна на фоне мишени"><figcaption>Прицел Delta на M4A1 после исправления.</figcaption></figure>
+    <details><summary>До исправления</summary><figure><img src="images/delta-before.png" alt="Часть модели перекрывает прицел" loading="lazy"></figure></details>` : '';
+  const route = {flora:['map','Открыть карту «Кольца»'],weapons:['wiki/weapons','Справочник по оружию'],beta:['wiki/armor','Броня и защита']}[fix.id];
+  $('#article').innerHTML = `
+    <div class="story-bar"><a href="#blog" class="more">${icon('arrow')} Все исправления</a>
+      <button class="more" id="copy-url">${icon('copy')}Копировать ссылку</button></div>
+    <div class="eyebrow">${fix.topic}</div><h1 class="display" tabindex="-1">${fix.title}</h1>
+    ${meta(fix)}
+    <img class="story-img" src="images/${fix.image}" alt="">
+    <p>${fix.summary}</p>${fix.detail ? '<p>'+fix.detail+'</p>' : ''}
+    ${comparison}
+    ${route ? `<a class="more related" href="#${route[0]}">${route[1]}${icon('arrow')}</a>` : ''}`;
+  enableSharing($('#copy-url'),'#post/'+fix.id);
+  $('#article h1').focus({preventScroll:true});
 }
-function releaseMatches(r, words) {
-  const text = normalize([r.version, r.title, r.text, ...r.sections].join(' '));
-  return words.every(w => text.includes(w));
-}
-function renderJournal() {
-  const query = normalize(journalQuery.value.trim());
-  const words = query.split(/\s+/);
-  const exact = releaseNotes.find(r => r.version === query);
-  const result = releaseNotes.filter(r =>
-    (!journalSection.value || r.sections.includes(journalSection.value)) &&
-    (exact ? r === exact : releaseMatches(r, words)));
-  if (journalOrder.value === 'first') result.reverse();
-  $('#journal-total').textContent = 'Выпуски · ' + result.length + ' из ' + releaseNotes.length;
-  $('#journal-clear').hidden = !query && !journalSection.value && journalOrder.value === 'recent';
-  $('#journal-entries').innerHTML = result.map(r => {
-    const article = postById(r.article);
-    return `<article class="change">
-      <div class="change-version"><a href="#versions/${r.version}">${r.version}</a>${timestamp(r.date)}</div>
-      <div class="change-content">
-        <h2>${r.title}</h2>
-        ${r.text.split('\n').map(line => `<p>${line}</p>`).join('')}
-        <div class="change-links">
-          <small>${r.sections.join(' · ')}</small>
-          ${article ? `<a class="text-action" href="#post/${article.id}">${icon('book')}${article.title}</a>` : ''}
-        </div>
-      </div>
-    </article>`;
-  }).join('') || '<p class="journal-empty">Нет подходящих выпусков. Попробуйте другое слово или раздел.</p>';
-}
-function resetJournal(version = '') {
-  journalQuery.value = version;
-  journalSection.value = '';
-  journalOrder.value = 'recent';
-  renderJournal();
-}
-async function showPublishedVersion() {
-  const link = $('#journal-package');
-  if (!link.hidden) return;
-  try {
-    const response = await fetch(local ? '/downloads/info' : 'release.json');
-    if (!response.ok) return;
-    const info = await response.json();
-    if (!info.friend || !info.version) return;
-    link.textContent = 'Для скачивания доступна FERRO ' + info.version;
-    link.hidden = false;
-  } catch {
-    // The local archive stays readable even when the download service is offline.
-  }
-}
-function updateJournal() {
-  if (location.hash.startsWith('#versions/')) history.replaceState(null, '', '#versions');
-  renderJournal();
-}
-journalQuery.oninput = journalSection.onchange = journalOrder.onchange = updateJournal;
-$('#journal-clear').onclick = () => {
-  history.replaceState(null, '', '#versions');
-  resetJournal();
-  journalQuery.focus();
-};
-
-function route() {
-  const post = posts.find(p => location.hash === '#post/' + p.id);
-  dialog.close();
-  nav(false);
-  const section = location.hash.slice(1).split('/')[0];
-  const page = post ? 'article' : section === 'content' ? 'blog' :
-    ['wiki','map','blog','versions'].includes(section) ? section : 'home';
-  for (const element of document.querySelectorAll('main > [id]')) element.hidden = element.id !== page;
-  const tab = post || page === 'versions' ? 'blog' : page;
-  for (const link of document.querySelectorAll('nav a')) {
-    const active = link.hash === '#' + tab;
-    link.classList.toggle('active', active);
-    if (active) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  }
-  const titles = {home: 'Выживание в Minecraft', wiki: 'Вики', blog: 'Девблог', versions: 'Журнал изменений', map: 'Карта мира Cities'};
-  if (page === 'versions') {
-    showPublishedVersion();
-    const release = releaseNotes.find(r => location.hash === '#versions/' + r.version);
-    resetJournal(release?.version);
-    if (release) titles.versions = release.version + ' · ' + release.title;
-  }
-  document.title = post ? post.title + ' — FERRO' : 'FERRO — ' + titles[page];
-  const frame = $('#' + page + ' iframe');
-  $('footer').hidden = Boolean(frame);
-  if (frame) {
-    const topic = location.hash === '#wiki/weapons' ? '#weapons' : '';
-    const src = frame.dataset.src + topic;
-    if (frame.getAttribute('src') !== src) frame.src = src;
-  }
-  if (post) {
-    renderArticle(post);
-    $('#article h1').focus({preventScroll: true});
-    window.scrollTo(0, 0);
-  } else if (location.hash === '#content' || location.hash === '#equipment') {
-    $(location.hash).scrollIntoView();
-  } else {
-    if (location.hash === '#blog') showSlide(0);
-    window.scrollTo(0, 0);
-    if (location.hash === '#install') showDialog('downloads');
-  }
-}
-addEventListener('hashchange', route);
-dialog.addEventListener('close', () => {
-  if (!dialog.open && location.hash === '#install') history.replaceState(null, '', '#home');
-});
-route();
-
-function entryLink(p) {
-  return `<a href="#post/${p.id}" class="result">
-    <img src="images/${p.id}.png" alt="">
-    <div><small>${dateLabel(p.date)} · ${p.version}</small><strong>${p.title}</strong></div>
-  </a>`;
-}
-
-// Search a plain text copy, including the body without markup.
-const index = posts.map(p => {
-  const template = document.createElement('template');
-  template.innerHTML = p.body;
-  return normalize([p.title,p.teaser,p.version,p.category,template.content.textContent].join(' '));
-});
 
 function search() {
-  panel.innerHTML = `<input id="query" type="search" aria-label="Поиск по сайту" placeholder="Раздел, механика или версия" autocomplete="off">
-    <div id="results" aria-live="polite"></div>`;
+  const links = [
+    ['hive','Как ИИ управляет заражением','улей spore brain заражение нейросеть осада сервер CUDA тактика аэростат баррикада дорога'],
+    ['map','Интерактивная карта «Кольца»','rings карта мира 4923 город промзона'],
+    ['map/hive','Ядро улья на карте','споры заражение очаг север'],
+    ['map/spawn','Точка появления','спавн старт'],
+    ['wiki','Вики FERRO','руководство схемы рецепты'],
+    ['wiki/armor','Броня и защита','снаряжение плитоноска броня'],
+    ['wiki/packs','Рюкзаки','снаряжение инвентарь'],
+    ['wiki/pouches','Подсумки','снаряжение магазины'],
+    ['wiki/weapons','Оружие Point Blank','арсенал крафт прицелы'],
+    ['wiki/create','Производство Create','сырьё сталь материалы оружие механизмы'],
+    ['blog','Девблог','история версии исправления бета']
+  ];
+  panel.innerHTML = '<input id="query" type="search" aria-label="Поиск по сайту" placeholder="Например, улей или снаряжение" autocomplete="off"><div id="results"></div>';
   const input = $('#query');
   input.oninput = () => {
-    const words = normalize(input.value.trim()).split(/\s+/);
-    const matches = posts.filter((post, i) => words.every(word => index[i].includes(word)));
-    const pages = [
-      ['wiki', 'Вики FERRO', 'оружие создание крафт схемы рецепты', 'weapons'],
-      ['versions', 'Журнал изменений', 'выпуски версии обновления', 'create'],
-      ['map', 'Карта мира Cities', 'города станции лагеря координаты карта', 'beta'],
-      ['equipment', 'Снаряжение FERRO', 'плитоноска шлем подсумки рюкзак', 'equipment'],
-      ['blog', 'Девблог', 'история версии', 'create']
-    ];
-    const links = pages.filter(([,title,description]) => words.every(w => normalize(title+' '+description).includes(w)))
-      .map(([id,title,,image]) => `<a href="#${id}" class="result"><img src="images/${image}.png" alt=""><strong>${title}</strong></a>`);
-    const releases = input.value.trim() ? releaseNotes.filter(r => releaseMatches(r, words))
-      .map(r => `<a class="result" href="#versions/${r.version}"><div><small>${r.version} · ${dateLabel(r.date)}</small><strong>${r.title}</strong></div></a>`) : [];
-    $('#results').innerHTML = links.join('') + matches.map(p => entryLink(p)).join('') + releases.join('') || '<p>Ничего не нашлось. Попробуйте другое слово или номер версии.</p>';
+    const q = input.value.trim();
+    const pages = links.filter(a => matches(a.slice(1).join(' '),q))
+      .map(([id,title]) => `<a class="search-link" href="#${id}">${title}${icon('arrow')}</a>`);
+    const hits = q ? fixes.filter(f => fixMatches(f,q)).map(f => fixLink(f,true)) : [];
+    $('#results').innerHTML = pages.join('') + hits.join('') || '<p class="empty">Ничего не найдено.</p>';
   };
-  input.onkeydown = e => {
-    if (e.key === 'Enter') $('#results a')?.click();
-  };
+  input.onkeydown = e => { if(e.key==='Enter') $('#results a')?.click(); };
   input.oninput();
   input.focus();
 }
 
-async function showDownloads() {
-  panel.innerHTML = '<p>Проверяем файлы выпуска…</p>';
+async function downloads() {
+  panel.innerHTML = '<p>Проверяем файлы…</p>';
   try {
     const response = await fetch(local ? '/downloads/info' : 'release.json');
     if (!response.ok) throw new Error();
     const info = await response.json();
     if (dialog.dataset.view !== 'downloads') return;
-    const note = releaseNotes.find(item => item.version === info.version);
-    const descriptions = info.guest ? [
-      ['friend', 'Скачать FERRO', 'ZIP с лаунчером, профилем сборки и Java 21']
-    ] : [
-      ['friend', 'Сборка для друга', 'Комплект для игры с лаунчером и профилем. Распакуйте ZIP в отдельную папку.'],
-      ['server', 'Серверная сборка', 'Сервер с готовым миром Cities. Потребуется Java 21 x64.'],
-      ['launcher', 'Лаунчер', 'Только FERRO.exe. Для запуска рядом нужны папка FERRO-runtime и файл сборки .mrpack.']
-    ];
-    const format = size => size >= 1e9 ? (size/1e9).toLocaleString('ru', {maximumFractionDigits: 2}) + ' ГБ' : Math.round(size/1e6) + ' МБ';
+    const descriptions = local ? [
+      ['friend','Сборка для друга','Лаунчер, Java 21 и профиль сборки в ZIP.'],
+      ['server','Серверная сборка','Выделенный сервер для Windows x64. Требуется Java 21.'],
+      ['launcher','Лаунчер','Положите FERRO.exe рядом с папкой FERRO-runtime и файлом .mrpack.']
+    ] : [['friend','Скачать бету FERRO','ZIP с лаунчером, Java 21 и профилем клиента.']];
+    const size = n => n >= 1e9 ? (n/1e9).toLocaleString('ru',{maximumFractionDigits:2})+' ГБ' : Math.round(n/1e6)+' МБ';
     panel.innerHTML = `
-      <p class="subtle">FERRO ${info.version} · Windows x64 · Minecraft 1.21.1</p>
-      ${note ? `<p>${note.text}</p>` : ''}
-      ${descriptions.map(([key,title,description]) => {
-        const label = `<div><strong>${title}</strong><small>${description}</small></div>`;
-        const href = local ? '/downloads/' + key : info.url;
-        return info[key] ? `<a class="package" href="${href}" download>${label}<span class="size">${format(info[key])}</span>${icon('download')}</a>`
-          : `<div class="package">${label}<small>Файл отсутствует</small></div>`;
-      }).join('')}
-      ${info.guest ? `
-        <h3>Как запустить</h3>
-        <p>Распакуйте ZIP в отдельную папку. На новом компьютере импортируйте файл FERRO-1.1-Beta.mrpack в Modrinth App, войдите в свой аккаунт Minecraft и запустите профиль FERRO.</p>
-        <p>Если FERRO уже установлена, откройте FERRO.exe из распакованной папки. Нажмите «Подготовить сборку», если кнопка доступна, затем «Играть».</p>
-        <p class="subtle">Понадобятся Minecraft Java Edition и интернет для загрузки модов.</p>`
-        : '<p class="subtle">Перед обновлением сохраните копию мира. У клиента и сервера должна быть одна версия. Для загрузки дополнительных модов понадобится интернет.</p>'}
-      <button class="text-action share" id="share-download">${icon('copy')}Копировать ссылку для друга</button>`;
-    enableSharing($('#share-download'), '#install');
+      <div class="eyebrow">Бета-версия · ${info.version}</div>
+      <p>На этой странице доступна предыдущая бета для Windows x64. Карта «Кольца» и возможности ИИ описаны для релиза 1.0. Для подключения к серверу выбирайте клиент той же версии.</p>
+      ${descriptions.map(([key,title,description]) => info[key] ?
+        `<a class="package" href="${local ? '/downloads/'+key : info.url}" download>
+          <div><strong>${title}</strong><small>${description}</small></div>
+          <span>${size(info[key])}</span>${icon('download')}</a>` :
+        `<p>${title} · файл отсутствует</p>`).join('')}
+      <h3>Как запустить</h3>
+      <p>Распакуйте ZIP в отдельную папку. Для первой установки импортируйте файл .mrpack в Modrinth App, войдите в свой аккаунт Minecraft и запустите профиль FERRO. Если FERRO уже установлена, откройте FERRO.exe.</p>
+      <p class="small">Нужны Minecraft Java Edition 1.21.1 и интернет для загрузки модов.</p>
+      <button class="more share" id="share-download">${icon('copy')}Скопировать ссылку на публичную бету</button>`;
+    enableSharing($('#share-download'),'#install');
   } catch {
-    if (dialog.dataset.view === 'downloads') {
-      panel.innerHTML = local
-        ? '<p>Не удалось проверить файлы выпуска. Откройте сайт через Start.cmd и повторите попытку.</p>'
-        : '<p>Не удалось загрузить список файлов. Откройте <a class="text-action" href="https://github.com/zxsempxi/FERRO/releases">выпуски на GitHub</a>.</p>';
-    }
+    if (dialog.dataset.view==='downloads') panel.innerHTML = '<p>Список файлов недоступен. <a class="more" href="https://github.com/zxsempxi/FERRO/releases/tag/friend-v1.1.0-beta.4">Открыть бету на GitHub</a></p>';
   }
 }
-
 function showDialog(view) {
-  const title = { searchbox: 'Поиск по сайту', downloads: 'Скачать сборку' };
   dialog.dataset.view = view;
-  $('#dialog-title').innerHTML = '<i class="slash"></i>' + title[view];
+  $('#dialog-title').textContent = view==='searchbox' ? 'Поиск по сайту' : 'Скачать бету';
   panel.replaceChildren();
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
-  if (view === 'searchbox') return search();
+  if (view==='searchbox') return search();
   $('#dismiss').focus();
-  if (view === 'downloads') return showDownloads();
+  downloads();
 }
+function menu(open) {
+  $('#navigation').classList.toggle('expanded',open);
+  burger.setAttribute('aria-expanded',open);
+  burger.querySelector('use').setAttribute('href', open ? '#close' : '#menu');
+}
+burger.onclick = () => menu(burger.getAttribute('aria-expanded')!=='true');
 $('#dismiss').onclick = () => dialog.close();
-dialog.onclick = e => {
-  if (e.target !== dialog) return;
-  const r = dialog.getBoundingClientRect();
-  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+dialog.onclose = () => {
+  if (!dialog.open && location.hash==='#install') history.replaceState(null,'','#home');
 };
+dialog.onclick = e => {
+  if (e.target!==dialog) return;
+  const r = dialog.getBoundingClientRect();
+  if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) dialog.close();
+};
+const wikiTopics = ['weapons','parts','create','packs','pouches','armor','keys','ammo','magazines','workshop','loading','bench','cbc','faq'];
+function route() {
+  dialog.close();
+  menu(false);
+  const [section,id] = location.hash.slice(1).split('/');
+  const fix = fixes.find(f => (section==='post' && f.id===id) || (section==='versions' && f.version===id));
+  const redirects = {spore:'hive', light:'equipment', walker:'wiki/create', create:'wiki/create'};
+  if(section==='post' && !fix && Object.hasOwn(redirects,id)) {
+    history.replaceState(null,'','#'+redirects[id]);
+    return route();
+  }
+  const page = fix ? 'article' : ['blog','versions','post','content'].includes(section) ? 'blog' :
+    ['wiki','map'].includes(section) ? section : 'home';
+  document.querySelectorAll('main > [id]').forEach(el => {el.hidden = el.id!==page;});
+  document.querySelectorAll('nav a').forEach(el => {
+    if (el.hash==='#'+(fix ? 'blog':page)) el.setAttribute('aria-current','page');
+    else el.removeAttribute('aria-current');
+  });
+  document.title = fix ? fix.title+' — FERRO' : 'FERRO — '+{home:'Релиз 1.0',wiki:'Вики',map:'Карта мира «Кольца»',blog:'Девблог'}[page];
+  const frame = $('#'+page+' iframe');
+  $('footer').hidden = Boolean(frame);
+  if (frame) {
+    const allowed = page==='map' ? ['spawn','hive'] : wikiTopics;
+    const src = page+'.html?v=rings10'+(allowed.includes(id) ? '#'+id : '');
+    if (frame.getAttribute('src')!==src) frame.src = src;
+  }
+  if (fix) renderArticle(fix);
+  if (page==='home' && ['equipment','hive','world'].includes(section)) $('#'+section).scrollIntoView();
+  else window.scrollTo(0,0);
+  if (section==='install') showDialog('downloads');
+}
 document.addEventListener('click', e => {
-  if (!e.composedPath().includes(burger) && burger.getAttribute('aria-expanded') === 'true') nav(false);
+  if (!burger.contains(e.target) && burger.getAttribute('aria-expanded')==='true') menu(false);
   const control = e.target.closest('[data-dialog]');
   if (control) showDialog(control.dataset.dialog);
   const link = e.target.closest('a[href^="#"]');
   if (link) {
     dialog.close();
-    if (link.hash === location.hash) route();
+    if (link.hash===location.hash) { e.preventDefault(); route(); }
   }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') {
-    nav(false);
-    burger.focus();
-  }
-  if (e.key === '/' && !dialog.open && !e.target.matches('input, textarea, select') && !e.ctrlKey && !e.altKey && !e.metaKey) {
+  if (e.key==='Escape' && burger.getAttribute('aria-expanded')==='true') {menu(false);burger.focus();}
+  if (e.key==='/' && !dialog.open && !e.target.matches('input, textarea, select') && !e.ctrlKey && !e.altKey && !e.metaKey) {
     e.preventDefault();
-    nav(false);
+    menu(false);
     showDialog('searchbox');
   }
 });
+addEventListener('hashchange', route);
+route();
