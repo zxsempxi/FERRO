@@ -70,7 +70,7 @@ function renderFeed(category) {
       <a class="card" href="#post/${p.id}">
         <div class="art"><img src="images/${p.id}.png" loading="lazy" alt="">${tag(p)}</div>
         <div class="card-text">
-          <div class="meta">${icon('calendar')}${timestamp(p.date)}</div>
+          <div class="meta">${icon('calendar')}${timestamp(p.date)} <span class="card-version">${p.version}</span></div>
           <h3>${p.title}</h3>
           <p>${p.teaser}</p>
         </div>
@@ -150,22 +150,98 @@ function enableSharing(copy, hash) {
   };
 }
 
+const normalize = text => text.toLowerCase().replaceAll('ё', 'е');
+const journalQuery = $('#journal-query');
+const journalSection = $('#journal-section');
+const journalOrder = $('#journal-order');
+const latest = releaseNotes[0];
+$('#latest-release').href = '#versions/' + latest.version;
+$('#latest-release').innerHTML = `${icon('layers')}<b>${latest.version}</b> <span>${latest.title}</span>`;
+for (const name of [...new Set(releaseNotes.flatMap(r => r.sections))].sort((a,b) => a.localeCompare(b,'ru'))) {
+  journalSection.add(new Option(name, name));
+}
+function releaseMatches(r, words) {
+  const text = normalize([r.version, r.title, r.text, ...r.sections].join(' '));
+  return words.every(w => text.includes(w));
+}
+function renderJournal() {
+  const query = normalize(journalQuery.value.trim());
+  const words = query.split(/\s+/);
+  const exact = releaseNotes.find(r => r.version === query);
+  const result = releaseNotes.filter(r =>
+    (!journalSection.value || r.sections.includes(journalSection.value)) &&
+    (exact ? r === exact : releaseMatches(r, words)));
+  if (journalOrder.value === 'first') result.reverse();
+  $('#journal-total').textContent = 'Выпуски · ' + result.length + ' из ' + releaseNotes.length;
+  $('#journal-clear').hidden = !query && !journalSection.value && journalOrder.value === 'recent';
+  $('#journal-entries').innerHTML = result.map(r => {
+    const article = postById(r.article);
+    return `<article class="change">
+      <div class="change-version"><a href="#versions/${r.version}">${r.version}</a>${timestamp(r.date)}</div>
+      <div class="change-content">
+        <h2>${r.title}</h2>
+        ${r.text.split('\n').map(line => `<p>${line}</p>`).join('')}
+        <div class="change-links">
+          <small>${r.sections.join(' · ')}</small>
+          ${article ? `<a class="text-action" href="#post/${article.id}">${icon('book')}${article.title}</a>` : ''}
+        </div>
+      </div>
+    </article>`;
+  }).join('') || '<p class="journal-empty">Нет подходящих выпусков. Попробуйте другое слово или раздел.</p>';
+}
+function resetJournal(version = '') {
+  journalQuery.value = version;
+  journalSection.value = '';
+  journalOrder.value = 'recent';
+  renderJournal();
+}
+async function showPublishedVersion() {
+  const link = $('#journal-package');
+  if (!link.hidden) return;
+  try {
+    const response = await fetch(local ? '/downloads/info' : 'release.json');
+    if (!response.ok) return;
+    const info = await response.json();
+    if (!info.friend || !info.version) return;
+    link.textContent = 'Для скачивания доступна FERRO ' + info.version;
+    link.hidden = false;
+  } catch {
+    // The local archive stays readable even when the download service is offline.
+  }
+}
+function updateJournal() {
+  if (location.hash.startsWith('#versions/')) history.replaceState(null, '', '#versions');
+  renderJournal();
+}
+journalQuery.oninput = journalSection.onchange = journalOrder.onchange = updateJournal;
+$('#journal-clear').onclick = () => {
+  history.replaceState(null, '', '#versions');
+  resetJournal();
+  journalQuery.focus();
+};
+
 function route() {
   const post = posts.find(p => location.hash === '#post/' + p.id);
   dialog.close();
   nav(false);
   const section = location.hash.slice(1).split('/')[0];
   const page = post ? 'article' : section === 'content' ? 'blog' :
-    ['wiki','map','blog'].includes(section) ? section : 'home';
+    ['wiki','map','blog','versions'].includes(section) ? section : 'home';
   for (const element of document.querySelectorAll('main > [id]')) element.hidden = element.id !== page;
-  const tab = post ? 'blog' : page;
+  const tab = post || page === 'versions' ? 'blog' : page;
   for (const link of document.querySelectorAll('nav a')) {
     const active = link.hash === '#' + tab;
     link.classList.toggle('active', active);
     if (active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  const titles = {home: 'Выживание в Minecraft', wiki: 'Вики', blog: 'Девблог', map: 'Карта мира Cities'};
+  const titles = {home: 'Выживание в Minecraft', wiki: 'Вики', blog: 'Девблог', versions: 'Журнал изменений', map: 'Карта мира Cities'};
+  if (page === 'versions') {
+    showPublishedVersion();
+    const release = releaseNotes.find(r => location.hash === '#versions/' + r.version);
+    resetJournal(release?.version);
+    if (release) titles.versions = release.version + ' · ' + release.title;
+  }
   document.title = post ? post.title + ' — FERRO' : 'FERRO — ' + titles[page];
   const frame = $('#' + page + ' iframe');
   $('footer').hidden = Boolean(frame);
@@ -192,15 +268,14 @@ dialog.addEventListener('close', () => {
 });
 route();
 
-function entryLink(p, timeline = false) {
+function entryLink(p) {
   return `<a href="#post/${p.id}" class="result">
-    ${timeline ? '' : `<img src="images/${p.id}.png" alt="">`}
+    <img src="images/${p.id}.png" alt="">
     <div><small>${dateLabel(p.date)} · ${p.version}</small><strong>${p.title}</strong></div>
   </a>`;
 }
 
 // Search a plain text copy, including the body without markup.
-const normalize = text => text.toLowerCase().replaceAll('ё', 'е');
 const index = posts.map(p => {
   const template = document.createElement('template');
   template.innerHTML = p.body;
@@ -216,13 +291,16 @@ function search() {
     const matches = posts.filter((post, i) => words.every(word => index[i].includes(word)));
     const pages = [
       ['wiki', 'Вики FERRO', 'оружие создание крафт схемы рецепты', 'weapons'],
+      ['versions', 'Журнал изменений', 'выпуски версии обновления', 'create'],
       ['map', 'Карта мира Cities', 'города станции лагеря координаты карта', 'beta'],
       ['equipment', 'Снаряжение FERRO', 'плитоноска шлем подсумки рюкзак', 'equipment'],
       ['blog', 'Девблог', 'история версии', 'create']
     ];
     const links = pages.filter(([,title,description]) => words.every(w => normalize(title+' '+description).includes(w)))
       .map(([id,title,,image]) => `<a href="#${id}" class="result"><img src="images/${image}.png" alt=""><strong>${title}</strong></a>`);
-    $('#results').innerHTML = links.join('') + matches.map(p => entryLink(p)).join('') || '<p>Ничего не нашлось. Попробуйте другое слово или номер версии.</p>';
+    const releases = input.value.trim() ? releaseNotes.filter(r => releaseMatches(r, words))
+      .map(r => `<a class="result" href="#versions/${r.version}"><div><small>${r.version} · ${dateLabel(r.date)}</small><strong>${r.title}</strong></div></a>`) : [];
+    $('#results').innerHTML = links.join('') + matches.map(p => entryLink(p)).join('') + releases.join('') || '<p>Ничего не нашлось. Попробуйте другое слово или номер версии.</p>';
   };
   input.onkeydown = e => {
     if (e.key === 'Enter') $('#results a')?.click();
@@ -274,7 +352,7 @@ async function showDownloads() {
 }
 
 function showDialog(view) {
-  const title = { history: 'Версии', searchbox: 'Поиск по сайту', downloads: 'Скачать сборку' };
+  const title = { searchbox: 'Поиск по сайту', downloads: 'Скачать сборку' };
   dialog.dataset.view = view;
   $('#dialog-title').innerHTML = '<i class="slash"></i>' + title[view];
   panel.replaceChildren();
@@ -283,15 +361,6 @@ function showDialog(view) {
   if (view === 'searchbox') return search();
   $('#dismiss').focus();
   if (view === 'downloads') return showDownloads();
-  if (view === 'history') {
-    panel.innerHTML = `
-      <p class="subtle">Избранные выпуски FERRO с начала бета-тестирования.</p>
-      <div class="timeline">${[...posts, ...releaseNotes]
-        .sort((a, b) => a.version.localeCompare(b.version, 'en', {numeric: true}))
-        .map(p => p.id ? entryLink(p, true) : `<div class="result"><div><small>${dateLabel(p.date)} · ${p.version}</small><strong>${p.title}</strong><p>${p.text}</p></div></div>`).join('')}
-      </div>
-      <button class="button" data-dialog="downloads">${icon('download')}Скачать сборку</button>`;
-  }
 }
 $('#dismiss').onclick = () => dialog.close();
 dialog.onclick = e => {
@@ -314,7 +383,7 @@ document.addEventListener('keydown', e => {
     nav(false);
     burger.focus();
   }
-  if (e.key === '/' && !dialog.open && !e.ctrlKey && !e.altKey && !e.metaKey) {
+  if (e.key === '/' && !dialog.open && !e.target.matches('input, textarea, select') && !e.ctrlKey && !e.altKey && !e.metaKey) {
     e.preventDefault();
     nav(false);
     showDialog('searchbox');

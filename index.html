@@ -16,9 +16,10 @@
   <link rel="icon" href="images/icon.png">
   <link rel="preload" href="fonts/oswald-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/oswald-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=7358757">
-  <script src="posts.js?v=7358757" defer></script>
-  <script src="app.js?v=7358757" defer></script>
+  <link rel="stylesheet" href="style.css?v=journal11">
+  <script src="posts.js?v=journal11" defer></script>
+  <script src="versions.js?v=journal11" defer></script>
+  <script src="app.js?v=journal11" defer></script>
 </head>
 <body>
   <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -146,7 +147,7 @@
             <p>Собираемся на первую вылазку в город. Раскладываем припасы по подсумкам и проверяем содержимое сундуков через очки FERRO.</p>
             <div class="intro-links">
               <a class="button read" href="#post/beta"><svg><use href="#book"/></svg>Читать запись</a>
-              <button class="button read ghost" data-dialog="history"><svg><use href="#layers"/></svg>Версии</button>
+              <a class="button read ghost" href="#versions"><svg><use href="#layers"/></svg>Версии</a>
             </div>
           </div>
           <div class="slider-controls">
@@ -159,6 +160,10 @@
         </div>
       </section>
       <section class="wrap feed" id="content" aria-labelledby="latest">
+        <div class="journal-bar">
+          <a id="latest-release" href="#versions"></a>
+          <a class="text-action" href="#versions">Все изменения <svg><use href="#next"/></svg></a>
+        </div>
         <div class="feed-nav">
           <h2 id="latest"><i class="slash"></i>Последние записи</h2>
           <div class="filters" role="group" aria-label="Категории записей"></div>
@@ -167,6 +172,23 @@
         <noscript>Для чтения записей и выбора версии включите JavaScript в браузере.</noscript>
       </section>
     </div>
+    <section id="versions" class="wrap journal" aria-labelledby="journal-title" hidden>
+      <a class="text-action" href="#blog"><svg><use href="#prev"/></svg>Девблог</a>
+      <h1 id="journal-title">Журнал изменений</h1>
+      <a class="text-action" id="journal-package" href="#install" hidden></a>
+      <div class="journal-tools">
+        <input id="journal-query" type="search" aria-label="Найти выпуск" placeholder="Версия или изменение" autocomplete="off">
+        <select id="journal-section" aria-label="Раздел изменений"><option value="">Все разделы</option></select>
+        <select id="journal-order" aria-label="Порядок выпусков">
+          <option value="recent">Сначала новые</option><option value="first">С Беты 1.0</option>
+        </select>
+      </div>
+      <div class="journal-caption">
+        <p id="journal-total" role="status"></p>
+        <button id="journal-clear" class="text-action" hidden>Сбросить фильтры</button>
+      </div>
+      <div id="journal-entries"></div>
+    </section>
     <article id="article" hidden></article>
   </main>
 
