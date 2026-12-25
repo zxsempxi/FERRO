@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0d0e10">
+  <meta name="description" content="FERRO — сборка для Minecraft 1.21.1 о выживании в заражённых городах. Снаряжение, вылазки с друзьями, заводы Create, карта Cities, вики и девблог.">
+  <title>FERRO — Выживание в Minecraft</title>
+  <link rel="icon" href="images/icon.png">
+  <link rel="preload" href="fonts/oswald-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/oswald-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="posts.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m-14 0L19 5"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></symbol>
+    <symbol id="map-icon" viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5zM14 2v5h5M9 11h6m-6 4h6"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></symbol>
+    <symbol id="cube" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><path d="M6 17H3V3h14v3"/><rect x="8" y="8" width="13" height="13" rx="1"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m3 13 6 6L21 6"/></symbol>
+  </svg>
+  <a class="skip" href="#content">Перейти к записям девблога</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#home" aria-label="FERRO, на главную"><img src="images/ferro.svg" alt="FERRO"></a>
+      <nav id="navigation" aria-label="Основная навигация">
+        <a href="#home" class="active" aria-current="page">Главная</a>
+        <a href="#wiki">Вики</a>
+        <a href="#blog">Девблог</a>
+        <a href="#map">Карта мира</a>
+      </nav>
+      <div class="actions">
+        <button class="plain" data-dialog="searchbox" aria-label="Поиск по сайту"><svg><use href="#search"/></svg></button>
+        <button class="button" data-dialog="downloads"><svg><use href="#download"/></svg>Скачать<span>&nbsp;сборку</span></button>
+        <button class="plain" id="burger" aria-controls="navigation" aria-expanded="false" aria-label="Меню"><svg><use href="#menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="home">
+      <section class="intro">
+        <img class="key-art" src="images/beta.png" fetchpriority="high" alt="">
+        <div class="wrap intro-copy">
+          <div class="overline"><strong><i class="slash"></i>Minecraft 1.21.1</strong><span>NeoForge</span></div>
+          <h1>FERRO</h1>
+          <p>Тактическая сборка для Minecraft. Соберите свой комплект брони, настройте оружие и запустите производство в Create, пока заражение Spore не добралось до базы.</p>
+          <div class="intro-links">
+            <a class="button read" href="#wiki"><svg><use href="#book"/></svg>Открыть вики</a>
+            <a class="button read ghost" href="#map"><svg><use href="#map-icon"/></svg>Карта мира</a>
+          </div>
+        </div>
+      </section>
+      <section class="wrap feed world" aria-labelledby="world-title">
+        <h2 id="world-title"><i class="slash"></i>Мир FERRO</h2>
+        <div class="grid">
+          <article class="card">
+            <div class="art"><img src="images/equipment.png" alt="Камуфляжная плитоноска FERRO"></div>
+            <div class="card-text"><h3>Снаряжение FERRO</h3>
+              <p>Вместо стандартной брони — собственная система экипировки. Вставьте бронеплиты в плитоноску, закрепите подсумки на поясе и выберите рюкзак под задачу.</p>
+              <a class="text-action" href="#equipment">Как собрать комплект</a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="art"><img src="images/weapons.png" alt="Автомат с оптикой и сменный магазин"></div>
+            <div class="card-text"><h3>Оружие</h3>
+              <p>Напечатайте оружие в мастерской Point Blank. Подберите оптику, установите фонарь и лазерный целеуказатель. Для перезарядки возьмите запасные магазины подходящего калибра.</p>
+              <a class="text-action" href="#wiki/weapons">Оружейная вики</a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="art"><img src="images/create.png" alt="Передача вращения между шестернями Create"></div>
+            <div class="card-text"><h3>Create</h3>
+              <p>Передайте вращение от шестерён к станкам. Жёрнов переработает мутировавшее волокно в медь, а дробильные колёса извлекут латунь из клыков. Дальше можно собрать целый конвейер.</p>
+              <a class="text-action" href="#post/walker">Детали для шагохода</a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="art"><img src="images/spore.png" alt="Заросший грибницей квартал Cities"></div>
+            <div class="card-text"><h3>Spore</h3>
+              <p>В руинах городов спрятаны алмазы, точные механизмы и машины Create. Там же растут ульи. С первого дня они заражают землю, даже если вы ещё не заходили в город.</p>
+              <a class="text-action" href="#post/spore">Как остановить волну</a>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="wrap expedition" id="equipment" aria-labelledby="trip-title">
+        <div class="kit">
+          <img src="images/light.png" loading="lazy" alt="Фонарик на боковой рельсе шлема FAST">
+        </div>
+        <div>
+          <h2 id="trip-title"><i class="slash"></i>Перед вылазкой</h2>
+          <p>Откройте инвентарь и разложите магазины по подсумкам. На короткую вылазку хватит минибага. За деталями для завода лучше идти с экспедиционным рюкзаком.</p>
+          <p>В тёмных подъездах выручит боковой фонарик на рельсе FAST. Включите его клавишей <kbd>End</kbd>, чтобы оставить руки свободными.</p>
+          <p>Заражённые идут на звук выстрела, даже если пуля прошла мимо. На открытом месте автомат слышно за 64 блока. Глушитель сокращает это расстояние до 20.</p>
+          <a class="text-action" href="#wiki"><svg><use href="#book"/></svg>Рецепты в вики</a>
+        </div>
+      </section>
+      <section class="wrap wave" aria-labelledby="wave-title">
+        <div>
+          <h2 id="wave-title"><i class="slash"></i>Где поставить базу</h2>
+          <p>На карте Cities от точки появления до центра ближайшего города 448 блоков. За игровые сутки волна спор проходит 300 блоков в одиночку и 600 в группе. Выберите расстояние и прикиньте, сколько времени есть на подготовку.</p>
+          <p>На местности путь спор меняют рельеф, преграды и холод. Стены из локомотивного железа задержат заражённых. Чтобы остановить источник, уничтожьте все известные ульи города.</p>
+          <a class="text-action" href="#map"><svg><use href="#map-icon"/></svg>Открыть карту Cities</a>
+        </div>
+        <div class="estimate">
+          <div class="filters" role="group" aria-label="Число игроков">
+            <button type="button" data-speed="80" aria-pressed="true">Один игрок</button>
+            <button type="button" data-speed="40" aria-pressed="false">Двое и больше</button>
+          </div>
+          <label for="distance">До центра города <b id="blocks">448 блоков</b></label>
+          <input type="range" id="distance" min="1" max="3000" value="448">
+          <output for="distance" id="duration"></output>
+          <small>До подхода волны при 20 тиках в секунду. Сон в игре её не ускоряет.</small>
+        </div>
+      </section>
+    </div>
+    <div id="wiki" class="tool-page" hidden><iframe title="Вики FERRO" data-src="wiki.html"></iframe></div>
+    <div id="map" class="tool-page" hidden><iframe title="Карта мира Cities" data-src="map.html"></iframe></div>
+    <div id="blog" hidden>
+      <section class="hero" aria-label="Избранные записи" aria-roledescription="Карусель">
+        <img class="key-art" src="images/beta.png" alt="">
+        <div class="wrap banner">
+          <div class="feature" aria-live="polite" aria-atomic="true">
+            <div class="overline"><strong><i class="slash"></i>Девблог</strong><time datetime="2026-12-23">23 декабря 2026</time></div>
+            <h1>Бета <span>1.0</span></h1>
+            <p>Первая бета FERRO для Minecraft 1.21.1. Как снарядиться для вылазки в город и не потерять напарника.</p>
+            <div class="intro-links">
+              <a class="button read" href="#post/beta"><svg><use href="#book"/></svg>Читать запись</a>
+              <button class="button read ghost" data-dialog="history"><svg><use href="#layers"/></svg>Версии</button>
+            </div>
+          </div>
+          <div class="slider-controls">
+            <div class="markers" role="group" aria-label="Выбор записи"></div>
+            <div class="arrows">
+              <button class="square" id="prev-slide" aria-label="Предыдущий слайд"><svg><use href="#prev"/></svg></button>
+              <button class="square" id="next-slide" aria-label="Следующий слайд"><svg><use href="#next"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="wrap feed" id="content" aria-labelledby="latest">
+        <div class="feed-nav">
+          <h2 id="latest"><i class="slash"></i>Последние записи</h2>
+          <div class="filters" role="group" aria-label="Категории записей"></div>
+        </div>
+        <div class="grid" aria-live="polite"></div>
+        <noscript>Для чтения записей и выбора версии включите JavaScript в браузере.</noscript>
+      </section>
+    </div>
+    <article id="article" hidden></article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#home"><img src="images/ferro.svg" alt="FERRO"></a>
+      <span>Minecraft Java 1.21.1 <b>·</b> NeoForge</span>
+      <a href="#wiki">Вики</a>
+      <a href="#blog">Девблог</a>
+      <a href="#map">Карта мира</a>
+      <button data-dialog="downloads">Скачать</button>
+    </div>
+  </footer>
+
+  <dialog aria-labelledby="dialog-title">
+    <div class="dialog-top">
+      <h2 id="dialog-title"></h2>
+      <button class="plain" id="dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+    </div>
+    <div id="panel"></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 78" fill="#fafafa">
+  <title>FERRO</title>
+  <path d="M0 13 13 0h54v16H18v14h45v16H18v32H0Z M87 0h61v16H93v14h50v16H93v16h55v16H75V13z"/>
+  <path id="r" fill-rule="evenodd" d="M157 0h65l13 13v26l-13 13h-12l28 26h-24l-29-27h-10v27h-18zm18 16v19h39l3-3V19l-3-3z"/>
+  <use href="#r" x="90"/>
+  <path fill-rule="evenodd" d="M348 0h59l13 13v52l-13 13h-59l-13-13V13zm9 16-4 4v38l4 4h41l4-4V20l-4-4z"/>
+</svg>
